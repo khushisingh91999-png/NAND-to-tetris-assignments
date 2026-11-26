@@ -1,0 +1,144 @@
+
+CHIP CPU {
+    IN inM[16],
+       instruction[16],
+       reset;
+
+    OUT outM[16],
+        writeM,
+        addressM[15],
+        pc[15];
+
+    PARTS:
+
+    // Identify instruction type
+    Not(in=instruction[15], out=isAInstruction);
+
+    // A Register input selection
+    Mux16(
+        a=aluOut,
+        b=instruction,
+        sel=isAInstruction,
+        out=aInput
+    );
+
+    // Load A Register
+    Or(
+        a=isAInstruction,
+        b=instruction[5],
+        out=loadA
+    );
+
+    // A Register
+    Register(
+        in=aInput,
+        load=loadA,
+        out=aReg
+    );
+
+    // Load D Register
+    And(
+        a=instruction[15],
+        b=instruction[4],
+        out=loadD
+    );
+
+    // D Register
+    Register(
+        in=aluOut,
+        load=loadD,
+        out=dReg
+    );
+
+    // Select ALU Y input
+    Mux16(
+        a=aReg,
+        b=inM,
+        sel=instruction[12],
+        out=aluY
+    );
+
+    // ALU
+    ALU(
+        x=dReg,
+        y=aluY,
+        zx=instruction[11],
+        nx=instruction[10],
+        zy=instruction[9],
+        ny=instruction[8],
+        f=instruction[7],
+        no=instruction[6],
+        out=aluOut,
+        zr=zr,
+        ng=ng
+    );
+
+    // Memory output
+    Or16(
+        a=aluOut,
+        b=false,
+        out=outM
+    );
+
+    // Memory write control
+    And(
+        a=instruction[15],
+        b=instruction[3],
+        out=writeM
+    );
+
+    // Address output
+    Or16(
+        a=aReg,
+        b=false,
+        out[0..14]=addressM
+    );
+
+    // Positive ALU result
+    Not(in=zr, out=notZr);
+    Not(in=ng, out=notNg);
+
+    And(
+        a=notZr,
+        b=notNg,
+        out=isPositive
+    );
+
+    // Conditional jump calculations
+    And(
+        a=instruction[0],
+        b=ng,
+        out=jumpLT
+    );
+
+    And(
+        a=instruction[1],
+        b=zr,
+        out=jumpEQ
+    );
+
+    And(
+        a=instruction[2],
+        b=isPositive,
+        out=jumpGT
+    );
+
+    Or(a=jumpLT, b=jumpEQ, out=jump1);
+    Or(a=jump1, b=jumpGT, out=jump2);
+
+    // Enable jump only for C instructions
+    And(
+        a=instruction[15],
+        b=jump2,
+        out=pcLoad
+    );
+
+    // Program Counter
+    PC(
+        in=aReg,
+        load=pcLoad,
+        inc=true,
+        reset=reset,
+        out[0..14]=pc
+    );
+}
