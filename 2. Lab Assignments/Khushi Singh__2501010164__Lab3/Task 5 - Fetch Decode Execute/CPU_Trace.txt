@@ -1,0 +1,71 @@
+Take a sample program:=
+@5
+D=A
+@10
+
+Assume initially:-
+A = 0
+D = 0
+PC = 0
+RAM[5] = 0
+RAM[10] = 0
+
+Trace the first instruction:-
+@5
+
+Fetch:
+- PC = 0.
+- CPU fetches instruction @5.
+Decode:
+- First bit is 0.
+- Therefore, it is an A-instruction.
+Execute:
+- A Register receives 5.
+- PC increments to 1.
+
+Result:
+A  = 5
+D  = 0
+M  = RAM[5] = 0
+PC = 1
+
+Trace the second instruction:-
+D=a
+
+Fetch:
+- PC = 1.
+- CPU fetches D=A.
+Decode:
+- First three bits are 111.
+- Therefore, it is a C-instruction.
+- Destination is D.
+- Computation is A.
+Execute:
+- ALU takes A = 5.
+- Result is stored in D.
+- PC increments to 2.
+
+Result:
+A  = 5
+D  = 5
+M  = RAM[5] = 0
+PC = 2
+
+Trace the third instruction:-
+@10
+
+Fetch:
+- PC = 2.
+- CPU fetches @10.
+Decode:
+- First bit is 0.
+- It is an A-instruction.
+Execute:
+- A Register receives 10.
+- PC increments to 3.
+
+Result:
+A  = 10
+D  = 5
+M  = RAM[10] = 0
+PC = 3

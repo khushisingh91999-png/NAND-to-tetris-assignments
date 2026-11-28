@@ -1,0 +1,5 @@
+Comparison table:-
+Condition	Correct flags	Incorrect flags	     Result
+3 − 5	      zr=0, ng=1	  zr=0, ng=0	    JLT fails
+5 − 5	      zr=1, ng=0	  zr=0, ng=0	    JEQ fails
+5 − 3	      zr=0, ng=0	  zr=0, ng=1	    JGT fails

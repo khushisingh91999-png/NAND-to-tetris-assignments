@@ -1,0 +1,27 @@
+CHIP Computer {
+    IN reset;
+
+    PARTS:
+
+    // ROM32K - Stores and provides instructions
+    ROM32K(address=pc, out=instruction);
+
+    // CPU - Executes instructions
+    CPU(
+        inM=inM,
+        instruction=instruction,
+        reset=reset,
+        outM=outM,
+        writeM=writeM,
+        addressM=addressM,
+        pc=pc
+    );
+
+    // Memory - Stores data
+    Memory(
+        in=outM,
+        load=writeM,
+        address=addressM,
+        out=inM
+    );
+}

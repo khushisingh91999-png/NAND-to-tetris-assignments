@@ -1,8 +1,7 @@
-
 CHIP CPU {
-    IN inM[16],
-       instruction[16],
-       reset;
+    IN  inM[16],
+        instruction[16],
+        reset;
 
     OUT outM[16],
         writeM,
@@ -11,48 +10,35 @@ CHIP CPU {
 
     PARTS:
 
-    // Identify instruction type
+    // Instruction decoding
     Not(in=instruction[15], out=isAInstruction);
 
-    // A Register input selection
+    // A-register input selection
     Mux16(
-        a=aluOut,
-        b=instruction,
-        sel=isAInstruction,
+        a=instruction,
+        b=aluOut,
+        sel=instruction[15],
         out=aInput
     );
 
-    // Load A Register
-    Or(
-        a=isAInstruction,
-        b=instruction[5],
-        out=loadA
-    );
-
-    // A Register
-    Register(
+    // A-register
+    ARegister(
         in=aInput,
         load=loadA,
-        out=aReg
+        out=aOut,
+        out[0..14]=addressM
     );
 
-    // Load D Register
-    And(
-        a=instruction[15],
-        b=instruction[4],
-        out=loadD
-    );
-
-    // D Register
-    Register(
+    // D-register
+    DRegister(
         in=aluOut,
         load=loadD,
-        out=dReg
+        out=dOut
     );
 
-    // Select ALU Y input
+    // ALU input selection
     Mux16(
-        a=aReg,
+        a=aOut,
         b=inM,
         sel=instruction[12],
         out=aluY
@@ -60,7 +46,7 @@ CHIP CPU {
 
     // ALU
     ALU(
-        x=dReg,
+        x=dOut,
         y=aluY,
         zx=instruction[11],
         nx=instruction[10],
@@ -69,73 +55,35 @@ CHIP CPU {
         f=instruction[7],
         no=instruction[6],
         out=aluOut,
+        out=outM,
         zr=zr,
         ng=ng
     );
 
-    // Memory output
-    Or16(
-        a=aluOut,
-        b=false,
-        out=outM
-    );
+    // Destination decoding
+    And(a=instruction[15], b=instruction[5], out=destA);
+    And(a=instruction[15], b=instruction[4], out=loadD);
+    And(a=instruction[15], b=instruction[3], out=writeM);
 
-    // Memory write control
-    And(
-        a=instruction[15],
-        b=instruction[3],
-        out=writeM
-    );
+    Or(a=isAInstruction, b=destA, out=loadA);
 
-    // Address output
-    Or16(
-        a=aReg,
-        b=false,
-        out[0..14]=addressM
-    );
-
-    // Positive ALU result
+    // Jump condition decoding
     Not(in=zr, out=notZr);
     Not(in=ng, out=notNg);
 
-    And(
-        a=notZr,
-        b=notNg,
-        out=isPositive
-    );
+    And(a=instruction[2], b=ng, out=jlt);
+    And(a=instruction[1], b=zr, out=jeq);
+    And(a=instruction[0], b=notNg, out=jgt1);
+    And(a=jgt1, b=notZr, out=jgt);
 
-    // Conditional jump calculations
-    And(
-        a=instruction[0],
-        b=ng,
-        out=jumpLT
-    );
+    Or(a=jlt, b=jeq, out=jump1);
+    Or(a=jump1, b=jgt, out=jump);
 
-    And(
-        a=instruction[1],
-        b=zr,
-        out=jumpEQ
-    );
-
-    And(
-        a=instruction[2],
-        b=isPositive,
-        out=jumpGT
-    );
-
-    Or(a=jumpLT, b=jumpEQ, out=jump1);
-    Or(a=jump1, b=jumpGT, out=jump2);
-
-    // Enable jump only for C instructions
-    And(
-        a=instruction[15],
-        b=jump2,
-        out=pcLoad
-    );
+    And(a=instruction[15], b=jump, out=pcLoad);
 
     // Program Counter
     PC(
-        in=aReg,
+        in=aOut,
         load=pcLoad,
         inc=true,
         reset=reset,

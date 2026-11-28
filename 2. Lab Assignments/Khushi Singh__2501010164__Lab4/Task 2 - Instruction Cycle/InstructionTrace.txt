@@ -1,0 +1,43 @@
+Use a sample program:-
+@5
+D=A
+@10
+
+Initial register state:-
+A = 0
+D = 0
+PC = 0
+
+Trace the three instructions:-
+(1) Instruction 1: @5
+Stage	    Operation
+Fetch	    CPU reads instruction from ROM[0]
+Decode	    Identifies A-instruction
+Execute	    Loads 5 into A Register
+
+Final state:
+A = 5
+D = 0
+PC = 1
+
+(2) Instruction 2: D=A
+Stage	    Operation
+Fetch	    CPU reads instruction from ROM[1]
+Decode	    Identifies C-instruction
+Execute	    ALU transfers A value into D
+
+Final state:
+A = 5
+D = 5
+PC = 2
+
+(3) Instruction 3: @10
+Stage	      Operation
+Fetch	      CPU reads instruction from ROM[2]
+Decode	      Identifies A-instruction
+Execute	      Loads 10 into A Register
+
+Final state:
+A = 10
+D = 5
+PC = 3
